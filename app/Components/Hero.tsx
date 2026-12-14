@@ -198,7 +198,7 @@ export function Hero() {
       <div className="section-shell absolute bottom-10 hidden lg:block">
         <div className="grid max-w-md gap-4 sm:grid-cols-3">
           <div data-gsap="hero-metric" className="metric-card">
-            <p className="text-3xl font-black text-white">3</p>
+            <p className="text-3xl font-black text-white">2</p>
             <p className="mt-2 text-xs uppercase tracking-[0.18em] text-[#fe0000]">Coaches</p>
           </div>
           <div data-gsap="hero-metric" className="metric-card">

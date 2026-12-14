@@ -23,17 +23,6 @@ const coaches = [
     ],
   },
   {
-    name: "Yoedy Bernard",
-    role: "Coach internacional",
-    image: "/assets/img/team/joedy_natasha.jpeg",
-    href: "/plans/yoedy",
-    bio: [
-      "Coach internacional en competencion de culturismo y fitness (IFBB Academy)",
-      "Certificado en nutricion, ejercicios y deportes (Wageningen University and Research)",
-      "Estudiante de maestria en nutricion (Escuela de Postgrado de Medicina y Sanidad, Grupo Esneca)",
-    ],
-  },
-  {
     name: "Joan Guzman",
     role: "Performance specialist",
     image: "/assets/img/team/joan-2.jpeg",
@@ -79,7 +68,7 @@ export default function OurTeam() {
         <h2 className="mb-12 text-center font-display text-4xl uppercase italic text-white md:text-5xl">
           LOS <span className="text-[#fe0000]">COACHES</span>
         </h2>
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-8 md:grid-cols-2">
           {coaches.map((coach) => (
             <article data-gsap="coach-card" key={coach.name} className="rounded-[28px] border border-white/10 bg-[#121212] p-6">
               <div className="mb-6 flex items-center gap-5">
