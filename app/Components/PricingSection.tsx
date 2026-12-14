@@ -1,11 +1,13 @@
 "use client";
 
-import { forwardRef, useRef } from "react";
+import Image from "next/image";
+import { forwardRef, useRef, useState } from "react";
 import SingleFeature from "@/app/Components/SingleFeature";
 import { createMessage } from "@/lib/whatsapp";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { registerGsap, shouldReduceMotion } from "@/lib/gsap";
+import { coaches, type CoachSlug } from "@/lib/coaches";
 
 const plans = [
   { name: "Plan Basico", price: "$6,500", subtitle: "(8 clases)", tier: "Entrada", features: ["8 CLASES QUE DEBEN SER TOMADAS DENTRO DEL MES, RESPETANDO SU HORARIO ASIGNADO", "ASISTENCIA PERSONALIZADA", "PROGRAMA DE ENTRENAMIENTO ADAPTADO A SU CONDICION FISICA Y SU OBJETIVO", "ACCESO A LA APLICACION DE SEGUIMIENTO", "INCLUYE 2 REPOSICIONES DE CLASE O CAMBIOS DE HORARIO", "EVALUACION FISICA AL COMPLETAR EL MES", "GUIA DE SUPLEMENTACION"] },
@@ -23,8 +25,10 @@ const otherServices = [
   ["READAPTACION DEPORTIVA - RD$2,000", "TERAPIA VIBRATORIA - RD$2,000"],
 ];
 
-const PricingSection = forwardRef<HTMLElement, { whatsAppUrl: string }>(({ whatsAppUrl }, ref) => {
+const PricingSection = forwardRef<HTMLElement, { defaultCoach?: CoachSlug }>(({ defaultCoach = "cristal" }, ref) => {
   const root = useRef<HTMLElement | null>(null);
+  const [coachSlug, setCoachSlug] = useState<CoachSlug>(defaultCoach);
+  const coach = coaches.find((item) => item.slug === coachSlug) ?? coaches[0];
 
   registerGsap();
 
@@ -88,9 +92,60 @@ const PricingSection = forwardRef<HTMLElement, { whatsAppUrl: string }>(({ whats
             </h2>
           </div>
           <p className="max-w-md text-sm uppercase tracking-[0.2em] text-[#d2c6c3]">
-            Programas con seguimiento, estructura y acceso segun tu objetivo.
+            Los mismos planes con cualquiera de nuestros coaches. Tu eliges con quien entrenar.
           </p>
         </div>
+        <div className="mb-10 rounded-[28px] border border-white/10 bg-[#121212] p-5 md:p-6">
+          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#fe0000]">
+            Paso 1 · Elige tu coach
+          </p>
+          <div role="radiogroup" aria-label="Elige tu coach" className="mt-4 grid gap-4 sm:grid-cols-2">
+            {coaches.map((item) => {
+              const selected = item.slug === coach.slug;
+
+              return (
+                <button
+                  key={item.slug}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setCoachSlug(item.slug)}
+                  className={`flex items-center gap-4 rounded-[22px] border p-4 text-left transition duration-300 ${
+                    selected
+                      ? "border-[#fe0000] bg-gradient-to-b from-[#1a0a0a] to-[#0d0d0d] shadow-[0_0_24px_rgba(254,0,0,0.16)]"
+                      : "border-white/10 bg-[#0d0d0d] hover:border-white/30"
+                  }`}
+                >
+                  <span className="relative h-14 w-14 shrink-0">
+                    <Image
+                      src={item.image}
+                      alt=""
+                      fill
+                      className={`rounded-full border-2 object-cover ${selected ? "border-[#fe0000]" : "border-white/20"}`}
+                    />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-display text-xl uppercase italic text-white">{item.name}</span>
+                    <span className="mt-1 block text-[11px] font-bold uppercase tracking-[0.22em] text-[#d2c6c3]">
+                      {item.role}
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
+                      selected ? "border-[#fe0000]" : "border-white/25"
+                    }`}
+                  >
+                    {selected && <span className="h-2.5 w-2.5 rounded-full bg-[#fe0000]" />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <p className="mb-5 text-[11px] font-bold uppercase tracking-[0.28em] text-[#fe0000]">
+          Paso 2 · Elige tu plan con {coach.firstName}
+        </p>
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {plans.map((plan) => (
             <article
@@ -126,8 +181,12 @@ const PricingSection = forwardRef<HTMLElement, { whatsAppUrl: string }>(({ whats
                   <SingleFeature key={feature} label={feature} />
                 ))}
               </div>
-              <a href={whatsAppUrl + createMessage(plan.name)} target="_blank" className="primary-cta mt-8">
-                Ver disponibilidad
+              <a
+                href={coach.whatsAppUrl + encodeURIComponent(createMessage(`${plan.name} con ${coach.firstName}`))}
+                target="_blank"
+                className="primary-cta mt-8 text-center"
+              >
+                Escribir a {coach.firstName}
               </a>
             </article>
           ))}
