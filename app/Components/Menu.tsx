@@ -28,9 +28,17 @@ export const Menu = ({
             Contacto
           </a>
         </nav>
-        <a href={whatsAppUrl + message} target="_blank" className="primary-cta px-5 py-3 text-xs">
-          Unete Ya
-        </a>
+        <div className="flex items-center gap-4">
+          <a
+            href="/plans"
+            className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#d3caca] transition hover:text-[#fe0000] lg:hidden"
+          >
+            Planes
+          </a>
+          <a href={whatsAppUrl + message} target="_blank" className="primary-cta px-5 py-3 text-xs">
+            Unete Ya
+          </a>
+        </div>
       </div>
     </header>
   );

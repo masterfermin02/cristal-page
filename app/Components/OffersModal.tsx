@@ -88,7 +88,7 @@ export default function OffersModal() {
                   {offer.badge}
                 </span>
               </div>
-              <p className="mt-2 text-[14px] leading-6 text-[#e5d8d5]">{offer.summary}</p>
+              <p className="mt-2 text-[14px] leading-[1.5] text-[#e5d8d5]">{offer.summary}</p>
             </div>
           ))}
           <a href="/plans#ofertas" onClick={() => setOpen(false)} className="primary-cta w-full text-center">

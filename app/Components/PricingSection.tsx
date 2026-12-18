@@ -42,7 +42,7 @@ const OfferCard = ({
       </span>
     </div>
     <p className="mt-4 font-display text-xl uppercase italic leading-tight text-[#fe0000]">{offer.banner}</p>
-    <p className="mt-3 text-[15px] leading-6 text-[#e5d8d5]">{offer.description}</p>
+    <p className="mt-3 text-[15px] leading-[1.5] text-[#e5d8d5]">{offer.description}</p>
     <ul className="mt-6 divide-y divide-white/10 border-y border-white/10">
       {offer.rows.map((row) => (
         <li key={row.label} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
@@ -66,7 +66,7 @@ const OfferCard = ({
       <summary className="cursor-pointer text-[11px] font-bold uppercase tracking-[0.22em] text-white">
         Condiciones
       </summary>
-      <ul className="mt-3 list-disc space-y-2 pl-5 leading-6">
+      <ul className="mt-3 [&>li]:!list-disc space-y-2 pl-5 leading-[1.5]">
         {offer.conditions.map((condition) => (
           <li key={condition}>{condition}</li>
         ))}
@@ -224,13 +224,13 @@ const PricingSection = forwardRef<HTMLElement, { defaultCoach?: CoachSlug }>(({ 
                 }`}
               >
                 {plan.featured && (
-                  <div className="absolute right-4 top-4 rounded-full bg-[#fe0000] px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-white">
+                  <div className="mb-4 self-start rounded-full bg-[#fe0000] px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-white sm:absolute sm:right-4 sm:top-4 sm:mb-0">
                     Mas completo
                   </div>
                 )}
-                <p className="pr-28 text-[11px] font-bold uppercase tracking-[0.28em] text-[#fe0000]">{plan.tier}</p>
+                <p className="text-[11px] sm:pr-32 font-bold uppercase tracking-[0.28em] text-[#fe0000]">{plan.tier}</p>
                 <h3 className="mt-3 font-display text-3xl uppercase italic text-white md:text-4xl">{plan.name}</h3>
-                <p className="mt-3 text-[15px] leading-6 text-[#d2c6c3]">{plan.tagline}</p>
+                <p className="mt-3 text-[15px] leading-[1.5] text-[#d2c6c3]">{plan.tagline}</p>
                 <div
                   role="radiogroup"
                   aria-label={`Sesiones al mes de ${plan.name}`}
@@ -272,7 +272,7 @@ const PricingSection = forwardRef<HTMLElement, { defaultCoach?: CoachSlug }>(({ 
                     <SingleFeature key={feature} label={feature} />
                   ))}
                 </div>
-                {plan.note && <p className="mt-5 text-[13px] leading-5 text-[#a89c99]">{plan.note}</p>}
+                {plan.note && <p className="mt-5 text-[13px] leading-[1.5] text-[#a89c99]">{plan.note}</p>}
                 <a
                   href={whatsApp(
                     coach.whatsAppUrl,
@@ -332,7 +332,7 @@ const PricingSection = forwardRef<HTMLElement, { defaultCoach?: CoachSlug }>(({ 
                 >
                   <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#fe0000]">{program.tier}</p>
                   <h3 className="mt-3 font-display text-2xl uppercase italic text-white">{program.name}</h3>
-                  <p className="mt-2 text-[15px] leading-6 text-[#d2c6c3]">{program.tagline}</p>
+                  <p className="mt-2 text-[15px] leading-[1.5] text-[#d2c6c3]">{program.tagline}</p>
                   <p className="mt-4 border-t border-white/10 pt-4 font-display text-3xl uppercase italic text-white">
                     {programPrice(program)}
                     {program.price !== null && (
@@ -349,7 +349,7 @@ const PricingSection = forwardRef<HTMLElement, { defaultCoach?: CoachSlug }>(({ 
                       <SingleFeature key={feature} label={feature} />
                     ))}
                   </div>
-                  {program.note && <p className="mt-5 text-[13px] leading-5 text-[#a89c99]">{program.note}</p>}
+                  {program.note && <p className="mt-5 text-[13px] leading-[1.5] text-[#a89c99]">{program.note}</p>}
                   <a
                     href={whatsApp(programCoach?.whatsAppUrl ?? DEFAULT_WHATSAPP_URL, program.name)}
                     target="_blank"
@@ -374,7 +374,7 @@ const PricingSection = forwardRef<HTMLElement, { defaultCoach?: CoachSlug }>(({ 
                 <summary className="cursor-pointer text-[13px] font-bold uppercase tracking-[0.18em] text-white">
                   {policy.title}
                 </summary>
-                <ul className="mt-4 list-disc space-y-2 pl-5 text-[15px] leading-6 text-[#d2c6c3]">
+                <ul className="mt-4 [&>li]:!list-disc space-y-2 pl-5 text-[15px] leading-[1.5] text-[#d2c6c3]">
                   {policy.items.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
@@ -382,7 +382,7 @@ const PricingSection = forwardRef<HTMLElement, { defaultCoach?: CoachSlug }>(({ 
               </details>
             ))}
           </div>
-          <p className="mt-4 text-[13px] leading-5 text-[#a89c99]">
+          <p className="mt-4 text-[13px] leading-[1.5] text-[#a89c99]">
             Estas politicas aplican a las membresías Básico y Plus.
           </p>
         </div>
