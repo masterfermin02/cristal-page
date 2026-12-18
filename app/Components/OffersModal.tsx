@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { duoOffer, ninetyOffer } from "@/lib/plans";
 
-const STORAGE_KEY = "goodshape-offers-modal-seen";
 // Espera a que termine el splash antes de mostrarse.
 const SHOW_DELAY_MS = 5000;
 
@@ -15,23 +15,25 @@ const offers = [
 export default function OffersModal() {
   const [open, setOpen] = useState(false);
   const closeButton = useRef<HTMLButtonElement>(null);
+  const pathname = usePathname();
 
+  // Se muestra en cada carga de la pagina principal, no en las de planes.
   useEffect(() => {
-    if (window.sessionStorage.getItem(STORAGE_KEY)) {
+    if (pathname !== "/") {
+      setOpen(false);
       return;
     }
 
     const timeout = window.setTimeout(() => setOpen(true), SHOW_DELAY_MS);
 
     return () => window.clearTimeout(timeout);
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     if (!open) {
       return;
     }
 
-    window.sessionStorage.setItem(STORAGE_KEY, "1");
     closeButton.current?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
