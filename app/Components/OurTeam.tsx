@@ -7,8 +7,8 @@ import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { registerGsap, shouldReduceMotion } from "@/lib/gsap";
 import { coaches } from "@/lib/coaches";
+import { planNames } from "@/lib/plans";
 
-const sharedPlans = ["Basico", "Good Shape", "Premium", "Elite", "Kids & Teens", "Online Coaching"];
 
 export default function OurTeam() {
   const root = useRef<HTMLElement>(null);
@@ -45,7 +45,7 @@ export default function OurTeam() {
             LOS <span className="text-[#fe0000]">COACHES</span>
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-sm uppercase tracking-[0.2em] text-[#d2c6c3]">
-            Dos coaches, los mismos planes. Tu eliges con quien entrenar.
+            Dos coaches, las mismas membresías. Tu eliges con quien entrenar.
           </p>
         </div>
         <div className="mx-auto max-w-5xl">
@@ -92,11 +92,11 @@ export default function OurTeam() {
           >
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#fe0000]">
-                Mismos planes con ambos coaches
+                Membresías, ofertas y programas
               </p>
               <h3 className="mt-3 font-display text-3xl uppercase italic text-white">Planes Good Shape</h3>
               <ul className="mt-4 flex flex-wrap gap-2">
-                {sharedPlans.map((plan) => (
+                {planNames.map((plan) => (
                   <li
                     key={plan}
                     className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#e5d8d5]"

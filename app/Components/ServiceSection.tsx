@@ -7,18 +7,15 @@ import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { registerGsap, shouldReduceMotion } from "@/lib/gsap";
 import { DEFAULT_WHATSAPP_URL } from "@/lib/constants";
+import { programPrice, programs } from "@/lib/plans";
+
+const flex = programs.find((program) => program.slug === "flex") ?? programs[0];
 
 const featuredService = {
-  name: "Plan Yo Perreo Sol@",
-  price: "RD$3,000",
-  eyebrow: "Libre",
-  features: [
-    "EVALUACION INICIAL",
-    "PLAN PARA PERSONA CON EXPERIENCIA PREVIA",
-    "ACCESO A LAS INSTALACIONES RESPETANDO SU HORARIO ASIGNADO, EN CASO DE NECESITAR CAMBIO DE HORARIO DURANTE EL MES CONFIRMAR DISPONIBILIDAD",
-    "ACCESO A LA APP DE SEGUIMIENTO CON PROGRAMA DE ENTRENAMIENTO PERSONALIZADO (OPTIONAL)",
-    "1 EVALUACION DE SEGUIMIENTO GRATIS A LOS 3 MESES CONSECUTIVOS",
-  ],
+  name: flex.name,
+  price: programPrice(flex),
+  eyebrow: flex.tier,
+  features: [...flex.features, ...(flex.note ? [flex.note] : [])],
 };
 
 const serviceColumns = [
@@ -117,7 +114,7 @@ const ServicesSection = () => {
                 {featuredService.price}
               </p>
               <a
-                href={DEFAULT_WHATSAPP_URL + createMessage(featuredService.name)}
+                href={DEFAULT_WHATSAPP_URL + encodeURIComponent(createMessage(featuredService.name))}
                 target="_blank"
                 className="primary-cta mt-8 inline-flex"
               >

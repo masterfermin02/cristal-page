@@ -21,6 +21,9 @@ export const Menu = ({
           <a href="/#our-team" className="transition hover:text-[#fe0000]">
             Equipo
           </a>
+          <a href="/plans" className="transition hover:text-[#fe0000]">
+            Planes
+          </a>
           <a href="/#contact" className="transition hover:text-[#fe0000]">
             Contacto
           </a>

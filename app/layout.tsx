@@ -2,6 +2,7 @@ import "./globals.css";
 import "./assets/scss/style.scss";
 import { DEFAULT_WHATSAPP_MESSAGE, DEFAULT_WHATSAPP_URL } from "@/lib/constants";
 import SplashScreen from "@/app/Components/SplashScreen";
+import OffersModal from "@/app/Components/OffersModal";
 
 export const metadata = {
   title: "Good shape",
@@ -67,6 +68,7 @@ export default function RootLayout({
     <html lang="en">
       <body className="font-body">
         <SplashScreen />
+        <OffersModal />
         <section className="site-shell min-h-screen">
           <main>{children}</main>
           <Footer />

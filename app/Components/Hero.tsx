@@ -175,16 +175,16 @@ export function Hero() {
         <span data-gsap="hero-kicker" className="section-kicker mb-6">
           Good Shape Santiago
         </span>
-        <h1 data-gsap="hero-title" className="font-display text-6xl uppercase italic leading-none tracking-tighter text-white md:text-8xl">
-          TRANSFORMA <br />
-          <span className="text-accent-gradient">TU FUERZA</span>
+        <h1 data-gsap="hero-title" className="font-display text-5xl uppercase italic leading-none tracking-tighter text-white md:text-8xl">
+          TRANSFORMA TU CUERPO, <br />
+          <span className="text-accent-gradient">TRANSFORMA TU VIDA</span>
         </h1>
         <p data-gsap="hero-copy" className="mx-auto mt-6 max-w-xs text-lg font-medium text-[#ddd1ce] md:max-w-md">
           Entrenamiento asistido, nutricion y online coaching para quienes exigen una
           evolucion real.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
-          <a data-gsap="hero-cta" href="/#our-team" className="primary-cta">
+          <a data-gsap="hero-cta" href="/plans" className="primary-cta">
             Ver planes
           </a>
           <a data-gsap="hero-cta" href="/#our-team" className="secondary-cta">
