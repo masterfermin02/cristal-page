@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { duoOffer, ninetyOffer } from "@/lib/plans";
 
@@ -93,9 +94,9 @@ export default function OffersModal() {
               <p className="mt-2 text-[14px] leading-[1.5] text-[#e5d8d5]">{offer.summary}</p>
             </div>
           ))}
-          <a href="/plans#ofertas" onClick={() => setOpen(false)} className="primary-cta w-full text-center">
+          <Link href="/plans#ofertas" onClick={() => setOpen(false)} className="primary-cta w-full text-center">
             Ver ofertas
-          </a>
+          </Link>
           <button
             type="button"
             onClick={() => setOpen(false)}

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export const Menu = ({
   whatsAppUrl,
   message,
@@ -21,20 +23,20 @@ export const Menu = ({
           <a href="/#our-team" className="transition hover:text-[#fe0000]">
             Equipo
           </a>
-          <a href="/plans" className="transition hover:text-[#fe0000]">
+          <Link href="/plans" className="transition hover:text-[#fe0000]">
             Planes
-          </a>
+          </Link>
           <a href="/#contact" className="transition hover:text-[#fe0000]">
             Contacto
           </a>
         </nav>
         <div className="flex items-center gap-4">
-          <a
+          <Link
             href="/plans"
             className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#d3caca] transition hover:text-[#fe0000] lg:hidden"
           >
             Planes
-          </a>
+          </Link>
           <a href={whatsAppUrl + message} target="_blank" className="primary-cta px-5 py-3 text-xs">
             Unete Ya
           </a>
