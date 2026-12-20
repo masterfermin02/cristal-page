@@ -17,14 +17,14 @@ export const Menu = ({
           <a href="/#hero" className="transition hover:text-[#fe0000]">
             Inicio
           </a>
+          <a href="/#resultados" className="transition hover:text-[#fe0000]">
+            Resultados
+          </a>
           <a href="/#what-we-offer" className="transition hover:text-[#fe0000]">
             Ecosistema
           </a>
           <a href="/#our-team" className="transition hover:text-[#fe0000]">
             Equipo
-          </a>
-          <a href="/#resultados" className="transition hover:text-[#fe0000]">
-            Resultados
           </a>
           <Link href="/plans#planes" className="transition hover:text-[#fe0000]">
             Planes
