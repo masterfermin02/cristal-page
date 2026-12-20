@@ -1,12 +1,40 @@
 import "./globals.css";
 import "./assets/scss/style.scss";
-import { DEFAULT_WHATSAPP_MESSAGE, DEFAULT_WHATSAPP_URL } from "@/lib/constants";
+import type { Metadata } from "next";
+import { DEFAULT_WHATSAPP_MESSAGE, DEFAULT_WHATSAPP_NUMBER, DEFAULT_WHATSAPP_URL } from "@/lib/constants";
+import { pageMetadata, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import SplashScreen from "@/app/Components/SplashScreen";
-import OffersModal from "@/app/Components/OffersModal";
+import GoalModal from "@/app/Components/GoalModal";
 
-export const metadata = {
-  title: "Good shape",
-  description: "Good shape gym page.",
+const homeTitle = "Good Shape | Entrenamiento personal en Santiago, RD";
+
+export const metadata: Metadata = {
+  ...pageMetadata({
+    title: homeTitle,
+    description: SITE_DESCRIPTION,
+    path: "/",
+    image: "/assets/img/hero/hero2.jpg",
+  }),
+  ...(SITE_URL && { metadataBase: new URL(SITE_URL) }),
+  // Las paginas internas solo definen su titulo; aqui se les agrega la marca.
+  title: { default: homeTitle, template: `%s | ${SITE_NAME}` },
+};
+
+// Datos estructurados del negocio para buscadores (Google, mapas).
+const businessJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ExerciseGym",
+  name: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  telephone: DEFAULT_WHATSAPP_NUMBER,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Plaza Dommyn Mall",
+    addressLocality: "Santiago",
+    addressCountry: "DO",
+  },
+  sameAs: ["https://www.instagram.com/goodshapesti/"],
+  ...(SITE_URL && { url: SITE_URL, image: `${SITE_URL}/assets/img/hero/hero2.jpg` }),
 };
 
 function Footer() {
@@ -65,10 +93,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="es">
       <body className="font-body">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(businessJsonLd) }} />
         <SplashScreen />
-        <OffersModal />
+        <GoalModal />
         <section className="site-shell min-h-screen">
           <main>{children}</main>
           <Footer />

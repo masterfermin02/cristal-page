@@ -158,12 +158,13 @@ export default function SplashScreen() {
           Good Shape Santiago
         </p>
         <div className="mt-5">
-          <h1 className="font-display text-5xl uppercase italic leading-none tracking-tight text-white md:text-7xl">
+          {/* No es h1: el titulo real de cada pagina debe ser unico para SEO. */}
+          <p aria-hidden="true" className="m-0 font-display text-5xl uppercase italic leading-none tracking-tight text-white md:text-7xl">
             <span data-loader="wordmark-left">GOOD</span>
             <span data-loader="wordmark-right" className="ml-2 text-[#fe0000]">
               SHAPE
             </span>
-          </h1>
+          </p>
         </div>
         <div
           data-loader="divider"

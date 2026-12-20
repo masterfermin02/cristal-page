@@ -23,7 +23,10 @@ export const Menu = ({
           <a href="/#our-team" className="transition hover:text-[#fe0000]">
             Equipo
           </a>
-          <Link href="/plans" className="transition hover:text-[#fe0000]">
+          <a href="/#resultados" className="transition hover:text-[#fe0000]">
+            Resultados
+          </a>
+          <Link href="/plans#planes" className="transition hover:text-[#fe0000]">
             Planes
           </Link>
           <a href="/#contact" className="transition hover:text-[#fe0000]">
@@ -32,7 +35,7 @@ export const Menu = ({
         </nav>
         <div className="flex items-center gap-4">
           <Link
-            href="/plans"
+            href="/plans#planes"
             className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#d3caca] transition hover:text-[#fe0000] lg:hidden"
           >
             Planes

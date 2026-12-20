@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { registerGsap, shouldReduceMotion } from "@/lib/gsap";
+import { OPEN_GOAL_MODAL_EVENT } from "@/app/Components/GoalModal";
 
 const HERO_VIDEO_MIN_HOLD_MS = 1000;
 
@@ -188,6 +189,14 @@ export function Hero() {
           <Link data-gsap="hero-cta" href="/plans" className="primary-cta">
             Ver planes
           </Link>
+          <button
+            data-gsap="hero-cta"
+            type="button"
+            onClick={() => window.dispatchEvent(new Event(OPEN_GOAL_MODAL_EVENT))}
+            className="secondary-cta"
+          >
+            Encuentra tu plan
+          </button>
           <a data-gsap="hero-cta" href="/#our-team" className="secondary-cta">
             Conocer coaches
           </a>
