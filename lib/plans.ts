@@ -120,7 +120,7 @@ export const ninetyOffer = {
 };
 
 export type Program = {
-  slug: "flex" | "online" | "athlete";
+  slug: "online" | "athlete";
   name: string;
   tier: string;
   tagline: string;
@@ -134,22 +134,43 @@ export type Program = {
   coach?: "joan";
 };
 
+// Good Shape Flex (open gym): se muestra junto a las membresias.
+export type FlexOptionSlug = "access" | "personal";
+
+export const flexPlan = {
+  slug: "flex",
+  name: "Good Shape Flex",
+  tier: "Open Gym",
+  tagline: "Tu entrenamiento, a tu ritmo.",
+  options: [
+    {
+      slug: "access" as FlexOptionSlug,
+      name: "Flex Access",
+      price: 2000,
+      features: [
+        "Acceso independiente a las instalaciones",
+        "Inducción inicial para el uso de los equipos",
+      ],
+      excludes: ["Sin rutina personalizada", "Sin nutrición", "Sin entrenamiento asistido ni supervisión continua"],
+    },
+    {
+      slug: "personal" as FlexOptionSlug,
+      name: "Flex Personal",
+      price: 4000,
+      features: [
+        "Incluye Flex Access",
+        "Rutina personalizada según objetivos",
+        "Acceso a aplicación para consultar las rutinas y ejercicios asignados",
+      ],
+      excludes: ["No incluye nutrición ni entrenamiento asistido presencial"],
+    },
+  ],
+  hours: ["10:00 a. m. – 4:00 p. m.", "7:00 p. m. – 9:00 p. m."],
+  hoursNote:
+    "Acceso libre dentro de esos horarios, sin necesidad de reservar una hora específica, sujeto a la capacidad de las instalaciones.",
+};
+
 export const programs: Program[] = [
-  {
-    slug: "flex",
-    name: "Good Shape Flex",
-    tier: "Entrena por tu cuenta",
-    tagline: "Tu entrenamiento, a tu ritmo.",
-    price: 2000,
-    priceFallback: "Consultar precio",
-    features: [
-      "Programa de entrenamiento estructurado",
-      "Inducción inicial",
-      "Acceso independiente a las instalaciones",
-      "Horario disponible: 10:00 a. m. a 4:00 p. m. y 8:00 p. m. a 10:00 p. m.",
-    ],
-    note: "No incluye sesiones de entrenamiento asistido ni plan nutricional.",
-  },
   {
     slug: "online",
     name: "Online Coaching",
@@ -192,7 +213,7 @@ export const programs: Program[] = [
   },
 ];
 
-export const policies = [
+export const policies: { title: string; intro?: string; items: string[]; outro?: string }[] = [
   {
     title: "Frecuencia y sesiones",
     items: [
@@ -204,20 +225,22 @@ export const policies = [
   },
   {
     title: "Cambios de horario y reprogramaciones",
+    intro:
+      "En Good Shape entendemos que pueden surgir imprevistos. Por eso, queremos ofrecerte cierta flexibilidad sin comprometer la organización de tus entrenamientos.",
     items: [
-      "Solicita el cambio con al menos 12 horas de anticipación.",
-      "Máximo 2 reprogramaciones ordinarias por mes.",
-      "Cada reprogramación autorizada tiene un cargo de RD$500.",
-      "Los cambios están sujetos a disponibilidad y deben realizarse dentro de la misma semana.",
+      "Las solicitudes de reprogramación deben realizarse con un mínimo de 12 horas de anticipación.",
+      "Cada cliente dispone de 2 reprogramaciones justificadas y sin cargo adicional por mes.",
+      "A partir de la tercera reprogramación dentro del mismo mes, se aplicará un cargo de RD$500 por cada cambio autorizado.",
+      "Todas las reprogramaciones están sujetas a disponibilidad y deben realizarse dentro de la misma semana.",
+      "Las inasistencias sin previo aviso dentro del plazo establecido se considerarán sesiones utilizadas.",
+      "Las sesiones no utilizadas no son acumulables ni transferibles al mes siguiente.",
     ],
+    outro:
+      "Nuestro compromiso es brindarte flexibilidad, manteniendo la organización y calidad de tu experiencia de entrenamiento.",
   },
   {
-    title: "Ausencias y sesiones no utilizadas",
-    items: [
-      "Las ausencias sin aviso dentro del plazo establecido se consideran sesiones utilizadas.",
-      "Las sesiones no utilizadas no se acumulan ni se trasladan al mes siguiente.",
-      "Las situaciones excepcionales justificadas podrán ser evaluadas por Good Shape.",
-    ],
+    title: "Situaciones excepcionales",
+    items: ["Las situaciones excepcionales justificadas podrán ser evaluadas por Good Shape."],
   },
 ];
 
@@ -225,6 +248,7 @@ export const planNames = [
   ...memberships.map((membership) => membership.name.replace("Good Shape ", "")),
   "Duo",
   "Good Shape 90",
+  "Flex",
   ...programs.map((program) => program.name.replace("Good Shape ", "")),
 ];
 

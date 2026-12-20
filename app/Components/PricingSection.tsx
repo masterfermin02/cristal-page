@@ -11,6 +11,8 @@ import { coaches, type CoachSlug } from "@/lib/coaches";
 import { DEFAULT_WHATSAPP_URL } from "@/lib/constants";
 import {
   duoOffer,
+  flexPlan,
+  type FlexOptionSlug,
   formatPrice,
   memberships,
   ninetyOffer,
@@ -41,7 +43,7 @@ const OfferCard = ({
         {offer.badge}
       </span>
     </div>
-    <p className="mt-4 font-display text-xl uppercase italic leading-tight text-[#fe0000]">{offer.banner}</p>
+    <p className="mt-4 font-body text-[16px] font-extrabold uppercase leading-snug tracking-[0.04em] text-[#ff5c5c]">{offer.banner}</p>
     <p className="mt-3 text-[15px] leading-[1.5] text-[#e5d8d5]">{offer.description}</p>
     <ul className="mt-6 divide-y divide-white/10 border-y border-white/10">
       {offer.rows.map((row) => (
@@ -84,6 +86,8 @@ const PricingSection = forwardRef<HTMLElement, { defaultCoach?: CoachSlug }>(({ 
   const root = useRef<HTMLElement | null>(null);
   const [coachSlug, setCoachSlug] = useState<CoachSlug>(defaultCoach);
   const coach = coaches.find((item) => item.slug === coachSlug) ?? coaches[0];
+  const [flexSlug, setFlexSlug] = useState<FlexOptionSlug>(flexPlan.options[0].slug);
+  const flexOption = flexPlan.options.find((item) => item.slug === flexSlug) ?? flexPlan.options[0];
   const [sessionsByPlan, setSessionsByPlan] = useState<Record<string, SessionCount>>({});
   const whatsApp = (url: string, subject: string) => url + encodeURIComponent(createMessage(subject));
 
@@ -148,13 +152,13 @@ const PricingSection = forwardRef<HTMLElement, { defaultCoach?: CoachSlug }>(({ 
         <div className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <span className="section-kicker">Planes Good Shape</span>
-            <h2 className="mt-5 font-display text-4xl uppercase italic leading-none text-white md:text-5xl">
+            <h1 className="mt-5 font-display text-4xl uppercase italic leading-none text-white md:text-5xl">
               ELIGE TU <br />
               <span className="text-[#fe0000]">MEMBRESÍA</span>
-            </h2>
+            </h1>
           </div>
           <p className="max-w-md text-sm uppercase tracking-[0.2em] text-[#d2c6c3]">
-            Dos membresías, con cualquiera de nuestros coaches. Tu eliges con quien entrenar.
+            Membresías con cualquiera de nuestros coaches, o entrena por tu cuenta con Flex.
           </p>
         </div>
         <div className="mb-10 rounded-[28px] border border-white/10 bg-[#121212] p-5 md:p-6">
@@ -208,7 +212,7 @@ const PricingSection = forwardRef<HTMLElement, { defaultCoach?: CoachSlug }>(({ 
         <p className="mb-5 text-[11px] font-bold uppercase tracking-[0.28em] text-[#fe0000]">
           Paso 2 · Elige tu membresía con {coach.firstName}
         </p>
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
           {memberships.map((plan) => {
             const sessions = sessionsByPlan[plan.slug] ?? plan.options[0].sessions;
             const option = plan.options.find((item) => item.sessions === sessions) ?? plan.options[0];
@@ -216,8 +220,9 @@ const PricingSection = forwardRef<HTMLElement, { defaultCoach?: CoachSlug }>(({ 
             return (
               <article
                 key={plan.slug}
+                id={`plan-${plan.slug}`}
                 data-gsap="plan-card"
-                className={`relative flex flex-col overflow-hidden rounded-[28px] border p-7 ${
+                className={`relative flex scroll-mt-[110px] flex-col overflow-hidden rounded-[28px] border p-7 ${
                   plan.featured
                     ? "border-[#fe0000] bg-gradient-to-b from-[#1a0a0a] to-[#0d0d0d] shadow-[0_0_28px_rgba(254,0,0,0.18)]"
                     : "border-white/10 bg-[#121212]"
@@ -286,6 +291,63 @@ const PricingSection = forwardRef<HTMLElement, { defaultCoach?: CoachSlug }>(({ 
               </article>
             );
           })}
+          <article
+            id={`plan-${flexPlan.slug}`}
+            data-gsap="plan-card"
+            className="relative flex scroll-mt-[110px] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-[#121212] p-7 lg:col-span-2 xl:col-span-1"
+          >
+            <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#fe0000]">{flexPlan.tier}</p>
+            <h3 className="mt-3 font-display text-3xl uppercase italic text-white md:text-4xl">{flexPlan.name}</h3>
+            <p className="mt-3 text-[15px] leading-[1.5] text-[#d2c6c3]">{flexPlan.tagline}</p>
+            <div
+              role="radiogroup"
+              aria-label={`Modalidad de ${flexPlan.name}`}
+              className="mt-6 grid grid-cols-2 gap-2 rounded-full border border-white/10 bg-black/40 p-1"
+            >
+              {flexPlan.options.map((item) => {
+                const selected = item.slug === flexOption.slug;
+
+                return (
+                  <button
+                    key={item.slug}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => setFlexSlug(item.slug)}
+                    className={`rounded-full px-4 py-2.5 text-[12px] font-black uppercase tracking-[0.16em] transition duration-300 ${
+                      selected ? "bg-[#fe0000] text-white" : "text-[#d2c6c3] hover:text-white"
+                    }`}
+                  >
+                    {item.name}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mt-5 border-t border-white/10 pt-5">
+              <p className="font-display text-5xl font-black uppercase italic text-white">
+                {formatPrice(flexOption.price)}{" "}
+                <span className="text-base font-medium not-italic text-[#dfd2cf]">/ mes</span>
+              </p>
+              <p className="mt-2 text-[13px] font-semibold uppercase tracking-[0.16em] text-[#eee2de]">
+                Horario: {flexPlan.hours.join(" · ")}
+              </p>
+            </div>
+            <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.28em] text-[#fe0000]">Incluye</p>
+            <div className="mt-4 flex flex-1 flex-col gap-3 text-[#e5d8d5]">
+              {flexOption.features.map((feature) => (
+                <SingleFeature key={feature} label={feature} />
+              ))}
+            </div>
+            <p className="mt-5 text-[13px] leading-[1.5] text-[#a89c99]">{flexOption.excludes.join(". ")}.</p>
+            <p className="mt-3 text-[13px] leading-[1.5] text-[#a89c99]">{flexPlan.hoursNote}</p>
+            <a
+              href={whatsApp(DEFAULT_WHATSAPP_URL, `${flexPlan.name} (${flexOption.name})`)}
+              target="_blank"
+              className="primary-cta mt-8 text-center"
+            >
+              Quiero inscribirme
+            </a>
+          </article>
         </div>
 
         <div
@@ -320,7 +382,7 @@ const PricingSection = forwardRef<HTMLElement, { defaultCoach?: CoachSlug }>(({ 
             <span className="section-kicker">Programas adicionales</span>
             <div className="h-px flex-1 bg-white/10" />
           </div>
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-2">
             {programs.map((program) => {
               const programCoach = coaches.find((item) => item.slug === program.coach);
 
@@ -328,7 +390,8 @@ const PricingSection = forwardRef<HTMLElement, { defaultCoach?: CoachSlug }>(({ 
                 <article
                   data-gsap="program-card"
                   key={program.slug}
-                  className="flex flex-col rounded-[24px] border border-white/10 bg-[#111111] p-6"
+                  id={`plan-${program.slug}`}
+                  className="flex scroll-mt-[110px] flex-col rounded-[24px] border border-white/10 bg-[#111111] p-6"
                 >
                   <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#fe0000]">{program.tier}</p>
                   <h3 className="mt-3 font-display text-2xl uppercase italic text-white">{program.name}</h3>
@@ -374,11 +437,13 @@ const PricingSection = forwardRef<HTMLElement, { defaultCoach?: CoachSlug }>(({ 
                 <summary className="cursor-pointer text-[13px] font-bold uppercase tracking-[0.18em] text-white">
                   {policy.title}
                 </summary>
+                {policy.intro && <p className="mt-4 text-[15px] leading-[1.5] text-[#d2c6c3]">{policy.intro}</p>}
                 <ul className="mt-4 [&>li]:!list-disc space-y-2 pl-5 text-[15px] leading-[1.5] text-[#d2c6c3]">
                   {policy.items.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
+                {policy.outro && <p className="mt-4 text-[15px] leading-[1.5] text-[#d2c6c3]">{policy.outro}</p>}
               </details>
             ))}
           </div>
