@@ -2,6 +2,22 @@ import Link from "next/link";
 import { DEFAULT_WHATSAPP_URL } from "@/lib/constants";
 import { RENT_AVAILABILITY, RENT_CAPACITY, rentOptions } from "@/lib/rent";
 
+// Miniaturas ligeras; la galeria completa vive en /espacio.
+const photos = [
+  {
+    src: "/assets/img/espacio/taller-certificados-sm.jpg",
+    alt: "Participantes con sus certificados al cierre de un taller en el salón de Good Shape",
+  },
+  {
+    src: "/assets/img/espacio/charla-publico-sm.jpg",
+    alt: "Público escuchando una charla en el salón de Good Shape en Santiago",
+  },
+  {
+    src: "/assets/img/espacio/capacitacion-grupal-sm.jpg",
+    alt: "Capacitación grupal realizada en el salón de Good Shape",
+  },
+];
+
 const RentOurLocal = () => {
   return (
     <section id="rent-our-local" className="section-shell py-20">
@@ -34,6 +50,25 @@ const RentOurLocal = () => {
               <p className="mt-3 font-headline text-4xl font-extrabold text-white">{option.price}</p>
               <p className="mt-2 text-sm text-[#f0e4e1]">{option.hours}</p>
             </a>
+          ))}
+        </div>
+        <div className="grid grid-cols-3 gap-[8px] sm:gap-[16px] lg:col-span-2">
+          {photos.map((photo) => (
+            <Link
+              key={photo.src}
+              href="/espacio"
+              className="block overflow-hidden rounded-[12px] border border-white/10 transition hover:border-[#fe000066] sm:rounded-[20px]"
+            >
+              <img
+                src={photo.src}
+                alt={photo.alt}
+                width={800}
+                height={600}
+                loading="lazy"
+                decoding="async"
+                className="block aspect-[4/3] h-auto w-full object-cover transition duration-300 hover:scale-[1.03]"
+              />
+            </Link>
           ))}
         </div>
       </div>

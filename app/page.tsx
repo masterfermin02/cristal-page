@@ -1,4 +1,5 @@
 import { Hero } from "@/app/Components/Hero";
+import BeforeAfterSection from "@/app/Components/BeforeAfterSection";
 import { Menu } from "@/app/Components/Menu";
 import WhatOfferSection from "@/app/Components/WhatOfferSection";
 import ContactMe from "@/app/Components/ContactMe";
@@ -11,6 +12,7 @@ const HomePage = () => {
   return (
     <div className="pb-12">
       <Hero />
+      <BeforeAfterSection />
       <WhatOfferSection />
       <ContentSection />
       <RentOurLocal />
