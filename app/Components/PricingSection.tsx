@@ -24,6 +24,10 @@ import {
 
 type Offer = typeof duoOffer;
 
+// En mobile cada tarjeta muestra solo los primeros beneficios; el resto se abre con "Ver todo".
+const VISIBLE_FEATURES = 3;
+const collapsedOnMobile = "hidden lg:block";
+
 // En mobile los planes son un carrusel deslizable, con pestañas fijas para saltar entre ellos.
 const planTabs = [
   ...memberships.map((plan) => ({
@@ -110,6 +114,9 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
   const flexOption = flexPlan.options.find((item) => item.slug === flexSlug) ?? flexPlan.options[0];
   const [sessionsByPlan, setSessionsByPlan] = useState<Record<string, SessionCount>>({});
   const [activePlan, setActivePlan] = useState(planTabs[0].slug);
+  const [expandedPlans, setExpandedPlans] = useState<Record<string, boolean>>({});
+  const toggleExpanded = (slug: string) =>
+    setExpandedPlans((current) => ({ ...current, [slug]: !current[slug] }));
   const trackRef = useRef<HTMLDivElement | null>(null);
   const whatsApp = (url: string, subject: string) => url + encodeURIComponent(createMessage(subject));
 
@@ -222,31 +229,27 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
   };
 
   return (
-    <section id="planes" ref={setSectionRef} data-gsap="plans-root"
-      className="scroll-mt-[60px] border-t border-[#fe0000]/40 bg-[#080808] py-20"
-      style={{
-        backgroundImage:
-          "radial-gradient(ellipse 90% 520px at 50% 0%, rgba(254,0,0,0.26), transparent 70%), linear-gradient(180deg, #1a0505 0%, #080808 900px)",
-      }}
-    >
+    <section id="planes" ref={setSectionRef} data-gsap="plans-root" className="scroll-mt-[60px]">
+      {/* Bloque claro: rompe con el resto de la pagina (oscura) para que los planes resalten. */}
+      <div className="border-t-4 border-[#fe0000] bg-[#f4efe8] pb-14 pt-14 lg:pb-20 lg:pt-20">
       <div className="section-shell">
-        <div className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="mb-8 flex flex-col gap-4 md:mb-12 md:flex-row md:items-end md:justify-between">
           <div>
-            <span className="section-kicker">Planes Good Shape</span>
-            <Heading className="mt-5 font-display text-4xl uppercase italic leading-none text-white md:text-5xl">
+            <span className="section-kicker border-transparent bg-[#0d0d0d]">Planes Good Shape</span>
+            <Heading className="mt-5 font-display text-4xl uppercase italic leading-none text-[#0d0d0d] md:text-5xl">
               ELIGE TU <br />
               <span className="text-[#fe0000]">MEMBRESÍA</span>
             </Heading>
           </div>
-          <p className="max-w-md text-sm uppercase tracking-[0.2em] text-[#d2c6c3]">
+          <p className="max-w-md text-sm uppercase tracking-[0.2em] text-[#3a3a3a]">
             Membresías con cualquiera de nuestros coaches, o entrena por tu cuenta con Flex.
           </p>
         </div>
-        <div className="mb-10 rounded-[28px] border border-white/10 bg-[#121212] p-5 md:p-6">
+        <div className="mb-6 rounded-[24px] border border-white/10 bg-[#121212] p-4 md:mb-10 md:rounded-[28px] md:p-6">
           <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#fe0000]">
             Paso 1 · Elige tu coach
           </p>
-          <div role="radiogroup" aria-label="Elige tu coach" className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div role="radiogroup" aria-label="Elige tu coach" className="mt-3 grid grid-cols-2 gap-2 sm:mt-4 sm:gap-4">
             {coaches.map((item) => {
               const selected = item.slug === coach.slug;
 
@@ -257,13 +260,13 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
                   role="radio"
                   aria-checked={selected}
                   onClick={() => setCoachSlug(item.slug)}
-                  className={`flex items-center gap-4 rounded-[22px] border p-4 text-left transition duration-300 ${
+                  className={`flex items-center gap-2.5 rounded-[18px] border p-2.5 text-left transition duration-300 sm:gap-4 sm:rounded-[22px] sm:p-4 ${
                     selected
                       ? "border-[#fe0000] bg-gradient-to-b from-[#1a0a0a] to-[#0d0d0d] shadow-[0_0_24px_rgba(254,0,0,0.16)]"
                       : "border-white/10 bg-[#0d0d0d] hover:border-white/30"
                   }`}
                 >
-                  <span className="relative h-14 w-14 shrink-0">
+                  <span className="relative h-10 w-10 shrink-0 sm:h-14 sm:w-14">
                     <Image
                       src={item.image}
                       alt=""
@@ -272,14 +275,17 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
                     />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-display text-xl uppercase italic text-white">{item.name}</span>
-                    <span className="mt-1 block text-[11px] font-bold uppercase tracking-[0.22em] text-[#d2c6c3]">
+                    <span className="block font-display text-lg uppercase italic text-white sm:hidden">
+                      {item.firstName}
+                    </span>
+                    <span className="hidden font-display text-xl uppercase italic text-white sm:block">{item.name}</span>
+                    <span className="mt-1 hidden text-[11px] font-bold uppercase tracking-[0.22em] text-[#d2c6c3] sm:block">
                       {item.role}
                     </span>
                   </span>
                   <span
                     aria-hidden="true"
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
+                    className={`hidden h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 sm:flex ${
                       selected ? "border-[#fe0000]" : "border-white/25"
                     }`}
                   >
@@ -290,7 +296,7 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
             })}
           </div>
         </div>
-        <p className="mb-5 text-[11px] font-bold uppercase tracking-[0.28em] text-[#fe0000]">
+        <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.28em] text-[#d00000]">
           Paso 2 · Elige tu membresía con {coach.firstName}
         </p>
         <div>
@@ -323,7 +329,7 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
             );
           })}
         </div>
-        <p aria-hidden="true" className="mb-1 text-center text-[11px] font-semibold uppercase tracking-[0.22em] text-[#a89c99] lg:hidden">
+        <p aria-hidden="true" className="mb-1 text-center text-[11px] font-semibold uppercase tracking-[0.22em] text-[#3a3a3a] lg:hidden">
           Desliza para comparar <span className="text-[#fe0000]">→</span>
         </p>
         <div
@@ -334,6 +340,8 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
           {memberships.map((plan) => {
             const sessions = sessionsByPlan[plan.slug] ?? plan.options[0].sessions;
             const option = plan.options.find((item) => item.sessions === sessions) ?? plan.options[0];
+            const featured = Boolean(plan.featured);
+            const expanded = Boolean(expandedPlans[plan.slug]);
 
             return (
               <article
@@ -342,22 +350,26 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
                 data-gsap="plan-card"
                 className={`relative flex w-[86%] shrink-0 snap-center scroll-mt-[160px] flex-col overflow-hidden rounded-[28px] p-7 lg:w-auto lg:scroll-mt-[110px] ${
                   plan.featured
-                    ? "border-2 border-[#fe0000] bg-gradient-to-b from-[#4a0808] via-[#1f0909] to-[#0d0d0d] shadow-[0_0_36px_rgba(254,0,0,0.32)]"
-                    : "border border-white/15 bg-gradient-to-b from-[#1c1c1c] to-[#0e0e0e]"
+                    ? "border-2 border-white/40 bg-gradient-to-br from-[#e60000] via-[#c40000] to-[#7a0000] shadow-[0_18px_44px_rgba(230,0,0,0.5)]"
+                    : "border border-white/10 bg-gradient-to-b from-[#1c1c1c] to-[#0e0e0e] shadow-[0_14px_32px_rgba(0,0,0,0.3)]"
                 }`}
               >
                 {plan.featured && (
-                  <div className="mb-4 self-start rounded-full bg-[#fe0000] px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-white sm:absolute sm:right-4 sm:top-4 sm:mb-0">
+                  <div className="mb-4 self-start rounded-full bg-white px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-[#c00000] sm:absolute sm:right-4 sm:top-4 sm:mb-0">
                     Mas completo
                   </div>
                 )}
-                <p className="text-[11px] sm:pr-32 font-bold uppercase tracking-[0.28em] text-[#fe0000]">{plan.tier}</p>
+                <p className={`text-[11px] font-bold uppercase tracking-[0.28em] sm:pr-32 ${featured ? "text-white" : "text-[#fe0000]"}`}>
+                  {plan.tier}
+                </p>
                 <h3 className="mt-3 font-display text-3xl uppercase italic text-white md:text-4xl">{plan.name}</h3>
-                <p className="mt-3 text-[15px] leading-[1.5] text-[#d2c6c3]">{plan.tagline}</p>
+                <p className={`mt-3 text-[15px] leading-[1.5] ${featured ? "text-white" : "text-[#d2c6c3]"}`}>{plan.tagline}</p>
                 <div
                   role="radiogroup"
                   aria-label={`Sesiones al mes de ${plan.name}`}
-                  className="mt-6 grid grid-cols-2 gap-2 rounded-full border border-white/10 bg-black/40 p-1"
+                  className={`mt-6 grid grid-cols-2 gap-2 rounded-full border p-1 ${
+                    featured ? "border-white/30 bg-black/30" : "border-white/10 bg-black/40"
+                  }`}
                 >
                   {plan.options.map((item) => {
                     const selected = item.sessions === option.sessions;
@@ -370,7 +382,13 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
                         aria-checked={selected}
                         onClick={() => setSessionsByPlan((current) => ({ ...current, [plan.slug]: item.sessions }))}
                         className={`rounded-full px-4 py-2.5 text-[12px] font-black uppercase tracking-[0.16em] transition duration-300 ${
-                          selected ? "bg-[#fe0000] text-white" : "text-[#d2c6c3] hover:text-white"
+                          selected
+                            ? featured
+                              ? "bg-white text-[#c00000]"
+                              : "bg-[#fe0000] text-white"
+                            : featured
+                              ? "text-white"
+                              : "text-[#d2c6c3] hover:text-white"
                         }`}
                       >
                         {item.sessions} sesiones
@@ -378,7 +396,7 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
                     );
                   })}
                 </div>
-                <div className="mt-5 border-t border-white/10 pt-5">
+                <div className={`mt-5 border-t pt-5 ${featured ? "border-white/30" : "border-white/10"}`}>
                   <p className="font-display text-5xl font-black uppercase italic text-white">
                     {formatPrice(option.price)}{" "}
                     <span className="text-base font-medium not-italic text-[#dfd2cf]">/ mes</span>
@@ -387,22 +405,50 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
                     {option.sessions} sesiones al mes · {option.frequency}
                   </p>
                 </div>
-                <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.28em] text-[#fe0000]">
+                <p className={`mt-6 text-[11px] font-bold uppercase tracking-[0.28em] ${featured ? "text-white" : "text-[#fe0000]"}`}>
                   {plan.featuresTitle}
                 </p>
-                <div className="mt-4 flex flex-1 flex-col gap-3 text-[#e5d8d5]">
-                  {plan.features.map((feature) => (
-                    <SingleFeature key={feature} label={feature} />
+                <div
+                  id={`features-${plan.slug}`}
+                  className={`mt-4 flex flex-1 flex-col gap-3 ${featured ? "text-white [&_.feature-dot]:bg-white" : "text-[#e5d8d5]"}`}
+                >
+                  {plan.features.map((feature, index) => (
+                    <div key={feature} className={index >= VISIBLE_FEATURES && !expanded ? collapsedOnMobile : undefined}>
+                      <SingleFeature label={feature} />
+                    </div>
                   ))}
+                  {plan.note && (
+                    <p
+                      className={`mt-2 text-[13px] leading-[1.5] ${featured ? "text-white/85" : "text-[#a89c99]"} ${
+                        expanded ? "" : collapsedOnMobile
+                      }`}
+                    >
+                      {plan.note}
+                    </p>
+                  )}
                 </div>
-                {plan.note && <p className="mt-5 text-[13px] leading-[1.5] text-[#a89c99]">{plan.note}</p>}
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  aria-controls={`features-${plan.slug}`}
+                  onClick={() => toggleExpanded(plan.slug)}
+                  className={`mt-5 self-start text-[12px] font-black uppercase tracking-[0.16em] underline underline-offset-4 lg:hidden ${
+                    featured ? "text-white" : "text-[#ff5c5c]"
+                  }`}
+                >
+                  {expanded ? "Ver menos" : "Ver todo lo que incluye"}
+                </button>
                 <a
                   href={whatsApp(
                     coach.whatsAppUrl,
                     `${plan.name} de ${option.sessions} sesiones con ${coach.firstName}`,
                   )}
                   target="_blank"
-                  className="primary-cta mt-8 text-center"
+                  className={`mt-6 text-center lg:mt-8 ${
+                    featured
+                      ? "inline-flex items-center justify-center rounded-full bg-white px-7 py-4 text-sm font-black uppercase tracking-[0.2em] text-[#c00000] shadow-[0_0_18px_rgba(255,255,255,0.35)] transition duration-300 hover:scale-[1.03] hover:text-[#c00000]"
+                      : "primary-cta"
+                  }`}
                 >
                   Quiero inscribirme
                 </a>
@@ -412,7 +458,7 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
           <article
             id={`plan-${flexPlan.slug}`}
             data-gsap="plan-card"
-            className="relative flex w-[86%] shrink-0 snap-center scroll-mt-[160px] flex-col overflow-hidden rounded-[28px] border border-white/15 bg-gradient-to-b from-[#1c1c1c] to-[#0e0e0e] p-7 lg:col-span-2 lg:w-auto lg:scroll-mt-[110px] xl:col-span-1"
+            className="relative flex w-[86%] shrink-0 snap-center scroll-mt-[160px] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-b from-[#1c1c1c] to-[#0e0e0e] p-7 shadow-[0_14px_32px_rgba(0,0,0,0.3)] lg:col-span-2 lg:w-auto lg:scroll-mt-[110px] xl:col-span-1"
           >
             <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#fe0000]">{flexPlan.tier}</p>
             <h3 className="mt-3 font-display text-3xl uppercase italic text-white md:text-4xl">{flexPlan.name}</h3>
@@ -451,28 +497,48 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
               </p>
             </div>
             <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.28em] text-[#fe0000]">Incluye</p>
-            <div className="mt-4 flex flex-1 flex-col gap-3 text-[#e5d8d5]">
-              {flexOption.features.map((feature) => (
-                <SingleFeature key={feature} label={feature} />
+            <div id={`features-${flexPlan.slug}`} className="mt-4 flex flex-1 flex-col gap-3 text-[#e5d8d5]">
+              {flexOption.features.map((feature, index) => (
+                <div
+                  key={feature}
+                  className={index >= VISIBLE_FEATURES && !expandedPlans[flexPlan.slug] ? collapsedOnMobile : undefined}
+                >
+                  <SingleFeature label={feature} />
+                </div>
               ))}
+              <div className={`mt-2 space-y-3 ${expandedPlans[flexPlan.slug] ? "" : collapsedOnMobile}`}>
+                <p className="text-[13px] leading-[1.5] text-[#a89c99]">{flexOption.excludes.join(". ")}.</p>
+                <p className="text-[13px] leading-[1.5] text-[#a89c99]">{flexPlan.hoursNote}</p>
+              </div>
             </div>
-            <p className="mt-5 text-[13px] leading-[1.5] text-[#a89c99]">{flexOption.excludes.join(". ")}.</p>
-            <p className="mt-3 text-[13px] leading-[1.5] text-[#a89c99]">{flexPlan.hoursNote}</p>
+            <button
+              type="button"
+              aria-expanded={Boolean(expandedPlans[flexPlan.slug])}
+              aria-controls={`features-${flexPlan.slug}`}
+              onClick={() => toggleExpanded(flexPlan.slug)}
+              className="mt-5 self-start text-[12px] font-black uppercase tracking-[0.16em] text-[#ff5c5c] underline underline-offset-4 lg:hidden"
+            >
+              {expandedPlans[flexPlan.slug] ? "Ver menos" : "Ver todo lo que incluye"}
+            </button>
             <a
               href={whatsApp(DEFAULT_WHATSAPP_URL, `${flexPlan.name} (${flexOption.name})`)}
               target="_blank"
-              className="primary-cta mt-8 text-center"
+              className="primary-cta mt-6 text-center lg:mt-8"
             >
               Quiero inscribirme
             </a>
           </article>
         </div>
         </div>
+      </div>
+      </div>
 
+      <div className="bg-[#080808] pb-20 pt-16">
+      <div className="section-shell">
         <div
           id="ofertas"
           data-gsap="offers-root"
-          className="mt-16 scroll-mt-24 overflow-hidden rounded-[32px] border-2 border-[#fe0000] bg-gradient-to-b from-[#2a0505] to-[#0d0d0d] shadow-[0_0_40px_rgba(254,0,0,0.22)]"
+          className="scroll-mt-24 overflow-hidden rounded-[32px] border-2 border-[#fe0000] bg-gradient-to-b from-[#2a0505] to-[#0d0d0d] shadow-[0_0_40px_rgba(254,0,0,0.22)]"
         >
           <div className="bg-[#fe0000] px-6 py-5 md:px-8">
             <p className="text-[11px] font-black uppercase tracking-[0.32em] text-white/90">Ofertas especiales</p>
@@ -570,6 +636,7 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
             Estas politicas aplican a las membresías Básico y Plus.
           </p>
         </div>
+      </div>
       </div>
     </section>
   );

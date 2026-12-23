@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
@@ -186,9 +185,9 @@ export function Hero() {
           evolucion real.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
-          <Link data-gsap="hero-cta" href="/plans" className="primary-cta">
+          <a data-gsap="hero-cta" href="/#planes" className="primary-cta">
             Ver planes
-          </Link>
+          </a>
           <button
             data-gsap="hero-cta"
             type="button"

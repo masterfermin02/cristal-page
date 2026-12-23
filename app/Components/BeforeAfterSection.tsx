@@ -1,4 +1,3 @@
-import Link from "next/link";
 
 // Cada foto ya trae el antes y el despues lado a lado.
 const results = [
@@ -54,9 +53,9 @@ export default function BeforeAfterSection() {
           <p className="font-body text-[15px] leading-[1.5] text-[#d2c6c3]">
             Los resultados varían según cada persona, su constancia y su punto de partida.
           </p>
-          <Link href="/plans#planes" className="primary-cta">
+          <a href="/#planes" className="primary-cta">
             Quiero mi cambio
-          </Link>
+          </a>
         </div>
       </div>
     </section>
