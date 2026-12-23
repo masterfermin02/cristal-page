@@ -24,7 +24,7 @@ import {
 
 type Offer = typeof duoOffer;
 
-// En mobile los planes se ven de uno en uno, con pestañas fijas para cambiar sin subir y bajar.
+// En mobile los planes son un carrusel deslizable, con pestañas fijas para saltar entre ellos.
 const planTabs = [
   ...memberships.map((plan) => ({
     slug: plan.slug as string,
@@ -110,22 +110,31 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
   const flexOption = flexPlan.options.find((item) => item.slug === flexSlug) ?? flexPlan.options[0];
   const [sessionsByPlan, setSessionsByPlan] = useState<Record<string, SessionCount>>({});
   const [activePlan, setActivePlan] = useState(planTabs[0].slug);
-  const tabsRoot = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
   const whatsApp = (url: string, subject: string) => url + encodeURIComponent(createMessage(subject));
 
   registerGsap();
 
-  // Los enlaces tipo /plans#plan-plus abren la pestaña correspondiente.
+  const scrollToPlan = (slug: string, behavior: ScrollBehavior) => {
+    const track = trackRef.current;
+    const card = track?.querySelector<HTMLElement>(`#plan-${slug}`);
+
+    if (!track || !card) {
+      return;
+    }
+
+    track.scrollTo({ left: card.offsetLeft - (track.clientWidth - card.clientWidth) / 2, behavior });
+  };
+
+  // Los enlaces tipo /plans#plan-plus dejan el carrusel en ese plan.
   useEffect(() => {
     const openFromHash = () => {
       const slug = window.location.hash.replace("#plan-", "");
 
-      if (!planTabs.some((tab) => tab.slug === slug)) {
-        return;
+      if (planTabs.some((tab) => tab.slug === slug)) {
+        setActivePlan(slug);
+        scrollToPlan(slug, "auto");
       }
-
-      setActivePlan(slug);
-      requestAnimationFrame(() => document.getElementById(`plan-${slug}`)?.scrollIntoView());
     };
 
     openFromHash();
@@ -136,15 +145,27 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
 
   const selectPlan = (slug: string) => {
     setActivePlan(slug);
+    scrollToPlan(slug, shouldReduceMotion() ? "auto" : "smooth");
+  };
 
-    // Si el usuario ya bajo dentro de un plan, el nuevo plan empieza desde arriba.
-    requestAnimationFrame(() => {
-      const node = tabsRoot.current;
+  // Al deslizar, la pestaña activa sigue al plan que queda centrado.
+  const syncActivePlan = () => {
+    const track = trackRef.current;
 
-      if (node && node.getBoundingClientRect().top < 0) {
-        node.scrollIntoView();
-      }
-    });
+    if (!track || track.scrollWidth <= track.clientWidth) {
+      return;
+    }
+
+    const center = track.scrollLeft + track.clientWidth / 2;
+    const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-gsap=plan-card]"));
+    const nearest = cards.reduce((best, card) =>
+      Math.abs(card.offsetLeft + card.clientWidth / 2 - center) <
+      Math.abs(best.offsetLeft + best.clientWidth / 2 - center)
+        ? card
+        : best,
+    );
+
+    setActivePlan(nearest.id.replace("plan-", ""));
   };
 
   useGSAP(
@@ -201,7 +222,13 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
   };
 
   return (
-    <section id="planes" ref={setSectionRef} data-gsap="plans-root" className="scroll-mt-[60px] bg-[#080808] py-20">
+    <section id="planes" ref={setSectionRef} data-gsap="plans-root"
+      className="scroll-mt-[60px] border-t border-[#fe0000]/40 bg-[#080808] py-20"
+      style={{
+        backgroundImage:
+          "radial-gradient(ellipse 90% 520px at 50% 0%, rgba(254,0,0,0.26), transparent 70%), linear-gradient(180deg, #1a0505 0%, #080808 900px)",
+      }}
+    >
       <div className="section-shell">
         <div className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
@@ -266,11 +293,11 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
         <p className="mb-5 text-[11px] font-bold uppercase tracking-[0.28em] text-[#fe0000]">
           Paso 2 · Elige tu membresía con {coach.firstName}
         </p>
-        <div ref={tabsRoot} className="scroll-mt-[72px]">
+        <div>
         <div
           role="tablist"
           aria-label="Planes"
-          className="sticky top-[76px] z-30 -mx-2 mb-5 grid grid-cols-3 gap-1 rounded-[22px] border border-white/10 bg-[#0d0d0d] p-1 shadow-[0_12px_28px_rgba(0,0,0,0.6)] lg:hidden"
+          className="sticky top-[76px] z-30 -mx-2 mb-2 grid grid-cols-3 gap-1 rounded-[22px] border border-white/10 bg-[#0d0d0d] p-1 shadow-[0_12px_28px_rgba(0,0,0,0.6)] lg:hidden"
         >
           {planTabs.map((tab) => {
             const selected = tab.slug === activePlan;
@@ -296,7 +323,14 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
             );
           })}
         </div>
-        <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+        <p aria-hidden="true" className="mb-1 text-center text-[11px] font-semibold uppercase tracking-[0.22em] text-[#a89c99] lg:hidden">
+          Desliza para comparar <span className="text-[#fe0000]">→</span>
+        </p>
+        <div
+          ref={trackRef}
+          onScroll={syncActivePlan}
+          className="relative -mx-6 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto overflow-y-hidden px-6 py-5 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-2 lg:gap-6 lg:overflow-visible lg:p-0 xl:grid-cols-3 [&::-webkit-scrollbar]:hidden"
+        >
           {memberships.map((plan) => {
             const sessions = sessionsByPlan[plan.slug] ?? plan.options[0].sessions;
             const option = plan.options.find((item) => item.sessions === sessions) ?? plan.options[0];
@@ -306,12 +340,10 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
                 key={plan.slug}
                 id={`plan-${plan.slug}`}
                 data-gsap="plan-card"
-                className={`relative scroll-mt-[160px] flex-col overflow-hidden rounded-[28px] border p-7 lg:flex lg:scroll-mt-[110px] ${
-                  plan.slug === activePlan ? "flex" : "hidden"
-                } ${
+                className={`relative flex w-[86%] shrink-0 snap-center scroll-mt-[160px] flex-col overflow-hidden rounded-[28px] p-7 lg:w-auto lg:scroll-mt-[110px] ${
                   plan.featured
-                    ? "border-[#fe0000] bg-gradient-to-b from-[#1a0a0a] to-[#0d0d0d] shadow-[0_0_28px_rgba(254,0,0,0.18)]"
-                    : "border-white/10 bg-[#121212]"
+                    ? "border-2 border-[#fe0000] bg-gradient-to-b from-[#4a0808] via-[#1f0909] to-[#0d0d0d] shadow-[0_0_36px_rgba(254,0,0,0.32)]"
+                    : "border border-white/15 bg-gradient-to-b from-[#1c1c1c] to-[#0e0e0e]"
                 }`}
               >
                 {plan.featured && (
@@ -380,9 +412,7 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
           <article
             id={`plan-${flexPlan.slug}`}
             data-gsap="plan-card"
-            className={`relative scroll-mt-[160px] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-[#121212] p-7 lg:col-span-2 lg:flex lg:scroll-mt-[110px] xl:col-span-1 ${
-              flexPlan.slug === activePlan ? "flex" : "hidden"
-            }`}
+            className="relative flex w-[86%] shrink-0 snap-center scroll-mt-[160px] flex-col overflow-hidden rounded-[28px] border border-white/15 bg-gradient-to-b from-[#1c1c1c] to-[#0e0e0e] p-7 lg:col-span-2 lg:w-auto lg:scroll-mt-[110px] xl:col-span-1"
           >
             <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#fe0000]">{flexPlan.tier}</p>
             <h3 className="mt-3 font-display text-3xl uppercase italic text-white md:text-4xl">{flexPlan.name}</h3>
