@@ -82,7 +82,13 @@ const OfferCard = ({
   </article>
 );
 
-const PricingSection = forwardRef<HTMLElement, { defaultCoach?: CoachSlug }>(({ defaultCoach = "cristal" }, ref) => {
+type PricingSectionProps = {
+  defaultCoach?: CoachSlug;
+  // En el home el h1 es el del Hero, asi que aqui el titulo baja a h2.
+  headingLevel?: "h1" | "h2";
+};
+
+const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCoach = "cristal", headingLevel: Heading = "h1" }, ref) => {
   const root = useRef<HTMLElement | null>(null);
   const [coachSlug, setCoachSlug] = useState<CoachSlug>(defaultCoach);
   const coach = coaches.find((item) => item.slug === coachSlug) ?? coaches[0];
@@ -147,15 +153,15 @@ const PricingSection = forwardRef<HTMLElement, { defaultCoach?: CoachSlug }>(({ 
   };
 
   return (
-    <section id="planes" ref={setSectionRef} data-gsap="plans-root" className="bg-[#080808] py-20">
+    <section id="planes" ref={setSectionRef} data-gsap="plans-root" className="scroll-mt-[60px] bg-[#080808] py-20">
       <div className="section-shell">
         <div className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <span className="section-kicker">Planes Good Shape</span>
-            <h1 className="mt-5 font-display text-4xl uppercase italic leading-none text-white md:text-5xl">
+            <Heading className="mt-5 font-display text-4xl uppercase italic leading-none text-white md:text-5xl">
               ELIGE TU <br />
               <span className="text-[#fe0000]">MEMBRESÍA</span>
-            </h1>
+            </Heading>
           </div>
           <p className="max-w-md text-sm uppercase tracking-[0.2em] text-[#d2c6c3]">
             Membresías con cualquiera de nuestros coaches, o entrena por tu cuenta con Flex.
