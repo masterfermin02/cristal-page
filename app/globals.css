@@ -38,7 +38,11 @@
 
 @layer components {
   .site-shell {
-    @apply relative overflow-hidden;
+    @apply relative;
+    /* clip recorta igual que hidden, pero no crea un contenedor de scroll,
+       asi position: sticky (pestañas de planes) funciona. hidden queda de respaldo. */
+    overflow: hidden;
+    overflow: clip;
   }
 
   .site-shell::before {

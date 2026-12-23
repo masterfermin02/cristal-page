@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { forwardRef, useRef, useState } from "react";
+import { forwardRef, useEffect, useRef, useState } from "react";
 import SingleFeature from "@/app/Components/SingleFeature";
 import { createMessage } from "@/lib/whatsapp";
 import { gsap } from "gsap";
@@ -23,6 +23,20 @@ import {
 } from "@/lib/plans";
 
 type Offer = typeof duoOffer;
+
+// En mobile los planes se ven de uno en uno, con pestañas fijas para cambiar sin subir y bajar.
+const planTabs = [
+  ...memberships.map((plan) => ({
+    slug: plan.slug as string,
+    label: plan.name.replace("Good Shape ", ""),
+    price: Math.min(...plan.options.map((option) => option.price)),
+  })),
+  {
+    slug: flexPlan.slug as string,
+    label: flexPlan.name.replace("Good Shape ", ""),
+    price: Math.min(...flexPlan.options.map((option) => option.price)),
+  },
+];
 
 const OfferCard = ({
   offer,
@@ -95,9 +109,43 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
   const [flexSlug, setFlexSlug] = useState<FlexOptionSlug>(flexPlan.options[0].slug);
   const flexOption = flexPlan.options.find((item) => item.slug === flexSlug) ?? flexPlan.options[0];
   const [sessionsByPlan, setSessionsByPlan] = useState<Record<string, SessionCount>>({});
+  const [activePlan, setActivePlan] = useState(planTabs[0].slug);
+  const tabsRoot = useRef<HTMLDivElement | null>(null);
   const whatsApp = (url: string, subject: string) => url + encodeURIComponent(createMessage(subject));
 
   registerGsap();
+
+  // Los enlaces tipo /plans#plan-plus abren la pestaña correspondiente.
+  useEffect(() => {
+    const openFromHash = () => {
+      const slug = window.location.hash.replace("#plan-", "");
+
+      if (!planTabs.some((tab) => tab.slug === slug)) {
+        return;
+      }
+
+      setActivePlan(slug);
+      requestAnimationFrame(() => document.getElementById(`plan-${slug}`)?.scrollIntoView());
+    };
+
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
+
+    return () => window.removeEventListener("hashchange", openFromHash);
+  }, []);
+
+  const selectPlan = (slug: string) => {
+    setActivePlan(slug);
+
+    // Si el usuario ya bajo dentro de un plan, el nuevo plan empieza desde arriba.
+    requestAnimationFrame(() => {
+      const node = tabsRoot.current;
+
+      if (node && node.getBoundingClientRect().top < 0) {
+        node.scrollIntoView();
+      }
+    });
+  };
 
   useGSAP(
     () => {
@@ -218,6 +266,36 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
         <p className="mb-5 text-[11px] font-bold uppercase tracking-[0.28em] text-[#fe0000]">
           Paso 2 · Elige tu membresía con {coach.firstName}
         </p>
+        <div ref={tabsRoot} className="scroll-mt-[72px]">
+        <div
+          role="tablist"
+          aria-label="Planes"
+          className="sticky top-[76px] z-30 -mx-2 mb-5 grid grid-cols-3 gap-1 rounded-[22px] border border-white/10 bg-[#0d0d0d] p-1 shadow-[0_12px_28px_rgba(0,0,0,0.6)] lg:hidden"
+        >
+          {planTabs.map((tab) => {
+            const selected = tab.slug === activePlan;
+
+            return (
+              <button
+                key={tab.slug}
+                type="button"
+                role="tab"
+                id={`tab-${tab.slug}`}
+                aria-selected={selected}
+                aria-controls={`plan-${tab.slug}`}
+                onClick={() => selectPlan(tab.slug)}
+                className={`rounded-[18px] px-2 py-2.5 text-center transition duration-300 ${
+                  selected ? "bg-[#fe0000] text-white" : "text-[#d2c6c3] hover:text-white"
+                }`}
+              >
+                <span className="block text-[13px] font-black uppercase tracking-[0.12em]">{tab.label}</span>
+                <span className={`mt-0.5 block text-[10px] font-semibold ${selected ? "text-white/90" : "text-[#a89c99]"}`}>
+                  Desde {formatPrice(tab.price)}
+                </span>
+              </button>
+            );
+          })}
+        </div>
         <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
           {memberships.map((plan) => {
             const sessions = sessionsByPlan[plan.slug] ?? plan.options[0].sessions;
@@ -228,7 +306,9 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
                 key={plan.slug}
                 id={`plan-${plan.slug}`}
                 data-gsap="plan-card"
-                className={`relative flex scroll-mt-[110px] flex-col overflow-hidden rounded-[28px] border p-7 ${
+                className={`relative scroll-mt-[160px] flex-col overflow-hidden rounded-[28px] border p-7 lg:flex lg:scroll-mt-[110px] ${
+                  plan.slug === activePlan ? "flex" : "hidden"
+                } ${
                   plan.featured
                     ? "border-[#fe0000] bg-gradient-to-b from-[#1a0a0a] to-[#0d0d0d] shadow-[0_0_28px_rgba(254,0,0,0.18)]"
                     : "border-white/10 bg-[#121212]"
@@ -300,7 +380,9 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
           <article
             id={`plan-${flexPlan.slug}`}
             data-gsap="plan-card"
-            className="relative flex scroll-mt-[110px] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-[#121212] p-7 lg:col-span-2 xl:col-span-1"
+            className={`relative scroll-mt-[160px] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-[#121212] p-7 lg:col-span-2 lg:flex lg:scroll-mt-[110px] xl:col-span-1 ${
+              flexPlan.slug === activePlan ? "flex" : "hidden"
+            }`}
           >
             <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#fe0000]">{flexPlan.tier}</p>
             <h3 className="mt-3 font-display text-3xl uppercase italic text-white md:text-4xl">{flexPlan.name}</h3>
@@ -354,6 +436,7 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
               Quiero inscribirme
             </a>
           </article>
+        </div>
         </div>
 
         <div
