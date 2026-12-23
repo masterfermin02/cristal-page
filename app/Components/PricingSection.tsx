@@ -29,6 +29,12 @@ const VISIBLE_FEATURES = 3;
 const collapsedOnMobile = "hidden lg:block";
 // Lista resumida: una linea por beneficio, para que la tarjeta quede del tamaño de un post.
 const compactFeatures = "gap-1 max-lg:[&_p]:min-w-0 max-lg:[&_p]:truncate lg:gap-3";
+// Los programas pasan a cuadricula desde md, asi que su version resumida solo aplica por debajo.
+const collapsedBelowMd = "hidden md:block";
+const compactFeaturesBelowMd = "gap-1 max-md:[&_p]:min-w-0 max-md:[&_p]:truncate md:gap-3";
+const swipeTrack =
+  "flex snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+const swipeHint = "text-center text-[11px] font-semibold uppercase leading-[1.6] tracking-[0.22em] text-[#a89c99]";
 
 // En mobile los planes son un carrusel deslizable, con pestañas fijas para saltar entre ellos.
 const planTabs = [
@@ -55,47 +61,58 @@ const OfferCard = ({
 }) => (
   <article
     data-gsap="offer-card"
-    className="flex flex-col rounded-[24px] border border-[#fe0000]/50 bg-[#0d0d0d] p-6 md:p-7"
+    className="flex w-[90%] shrink-0 snap-center flex-col rounded-[24px] border border-[#fe0000]/50 bg-[#0d0d0d] p-4 md:p-7 lg:w-auto"
   >
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <h4 className="font-display text-3xl uppercase italic text-white">{offer.name}</h4>
-      <span className="rounded-full bg-[#fe0000] px-4 py-1.5 text-[12px] font-black uppercase tracking-[0.18em] text-white">
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <h4 className="font-display text-2xl uppercase italic text-white lg:text-3xl">{offer.name}</h4>
+      <span className="rounded-full bg-[#fe0000] px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-white lg:px-4 lg:py-1.5 lg:text-[12px] lg:tracking-[0.18em]">
         {offer.badge}
       </span>
     </div>
-    <p className="mt-4 font-body text-[16px] font-extrabold uppercase leading-snug tracking-[0.04em] text-[#ff5c5c]">{offer.banner}</p>
-    <p className="mt-3 text-[15px] leading-[1.5] text-[#e5d8d5]">{offer.description}</p>
-    <ul className="mt-6 divide-y divide-white/10 border-y border-white/10">
+    <p className="mt-2 font-body text-[13px] font-extrabold uppercase leading-snug tracking-[0.04em] text-[#ff5c5c] lg:mt-4 lg:text-[16px]">
+      {offer.banner}
+    </p>
+    <p className="mt-3 hidden text-[15px] leading-[1.5] text-[#e5d8d5] lg:block">{offer.description}</p>
+    <ul className="mt-3 divide-y divide-white/10 border-y border-white/10 lg:mt-6">
       {offer.rows.map((row) => (
-        <li key={row.label} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
-          <span className="text-[13px] font-bold uppercase tracking-[0.16em] text-white">{row.label}</span>
-          <span className="flex flex-wrap items-baseline justify-end gap-x-3 gap-y-1">
-            <s className="text-[14px] text-[#a89c99]">{formatPrice(row.regular)}</s>
-            <span className="font-display text-2xl italic text-white">{formatPrice(row.special)}</span>
+        <li key={row.label} className="flex flex-wrap items-center justify-between gap-x-3 py-1.5 lg:gap-x-4 lg:gap-y-1 lg:py-3">
+          <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-white lg:text-[13px] lg:tracking-[0.16em]">
+            {row.label}
+          </span>
+          <span className="flex flex-wrap items-baseline justify-end gap-x-2 lg:gap-x-3 lg:gap-y-1">
+            <s className="text-[12px] text-[#a89c99] lg:text-[14px]">{formatPrice(row.regular)}</s>
+            <span className="font-display text-xl italic text-white lg:text-2xl">{formatPrice(row.special)}</span>
             {showSavings && (
-              <span className="rounded-full border border-[#fe0000] px-2.5 py-0.5 text-[11px] font-black uppercase tracking-[0.12em] text-[#fe0000]">
+              <span className="hidden rounded-full border border-[#fe0000] px-2.5 py-0.5 text-[11px] font-black uppercase tracking-[0.12em] text-[#fe0000] lg:inline">
                 Ahorras {formatPrice(row.savings)}
               </span>
             )}
           </span>
+          {showSavings && (
+            <span className="w-full text-right text-[10px] font-black uppercase tracking-[0.1em] text-[#ff5c5c] lg:hidden">
+              Ahorras {formatPrice(row.savings)}
+            </span>
+          )}
         </li>
       ))}
     </ul>
     <p className="mt-2 text-right text-[11px] uppercase tracking-[0.2em] text-[#a89c99]">
       Precio {offer.priceLabel}
     </p>
-    <details className="mt-4 text-[14px] text-[#d2c6c3]">
+    <details className="mt-2 text-[14px] text-[#d2c6c3] lg:mt-4">
       <summary className="cursor-pointer text-[11px] font-bold uppercase tracking-[0.22em] text-white">
-        Condiciones
+        <span className="lg:hidden">Detalles y condiciones</span>
+        <span className="hidden lg:inline">Condiciones</span>
       </summary>
+      <p className="mt-3 text-[14px] leading-[1.5] text-[#e5d8d5] lg:hidden">{offer.description}</p>
       <ul className="mt-3 [&>li]:!list-disc space-y-2 pl-5 leading-[1.5]">
         {offer.conditions.map((condition) => (
           <li key={condition}>{condition}</li>
         ))}
       </ul>
     </details>
-    <div className="mt-auto pt-6">
-      <a href={href} target="_blank" className="primary-cta w-full text-center">
+    <div className="mt-auto pt-3 lg:pt-6">
+      <a href={href} target="_blank" className="primary-cta w-full text-center max-lg:!py-3">
         Quiero esta oferta
       </a>
     </div>
@@ -553,13 +570,16 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
           data-gsap="offers-root"
           className="scroll-mt-24 overflow-hidden rounded-[32px] border-2 border-[#fe0000] bg-gradient-to-b from-[#2a0505] to-[#0d0d0d] shadow-[0_0_40px_rgba(254,0,0,0.22)]"
         >
-          <div className="bg-[#fe0000] px-6 py-5 md:px-8">
+          <div className="bg-[#fe0000] px-6 py-4 md:px-8 lg:py-5">
             <p className="text-[11px] font-black uppercase tracking-[0.32em] text-white/90">Ofertas especiales</p>
             <h3 className="mt-1 font-display text-3xl uppercase italic leading-none text-white md:text-4xl">
               ¡Ahorra en tu membresía!
             </h3>
           </div>
-          <div className="grid gap-6 p-5 md:p-8 lg:grid-cols-2">
+          <p aria-hidden="true" className={`${swipeHint} pt-3 lg:hidden`}>
+            Desliza para ver las ofertas <span className="text-[#fe0000]">→</span>
+          </p>
+          <div className={`${swipeTrack} scroll-px-4 px-4 pb-5 pt-3 md:p-8 lg:grid lg:grid-cols-2 lg:gap-6 lg:overflow-visible`}>
             <OfferCard
               offer={duoOffer}
               href={whatsApp(coach.whatsAppUrl, `oferta ${duoOffer.name} con ${coach.firstName}`)}
@@ -570,51 +590,77 @@ const PricingSection = forwardRef<HTMLElement, PricingSectionProps>(({ defaultCo
               href={whatsApp(coach.whatsAppUrl, `oferta ${ninetyOffer.name} con ${coach.firstName}`)}
             />
           </div>
-          <p className="px-6 pb-6 text-center text-[12px] uppercase tracking-[0.2em] text-[#d2c6c3] md:px-8">
+          <p className="px-6 pb-5 text-center text-[11px] uppercase leading-[1.6] tracking-[0.14em] text-[#d2c6c3] md:px-8 lg:pb-6 lg:text-[12px] lg:tracking-[0.2em]">
             Las ofertas aplican a las membresías Básico y Plus y no son acumulables entre sí.
           </p>
         </div>
 
-        <div id="programas" data-gsap="programs-root" className="mt-16 scroll-mt-24">
-          <div className="mb-8 flex items-center gap-4">
+        <div id="programas" data-gsap="programs-root" className="mt-12 scroll-mt-24 md:mt-16">
+          <div className="mb-3 flex items-center gap-4 md:mb-8">
             <span className="section-kicker">Programas adicionales</span>
             <div className="h-px flex-1 bg-white/10" />
           </div>
-          <div className="grid gap-6 md:grid-cols-2">
+          <p aria-hidden="true" className={`${swipeHint} md:hidden`}>
+            Desliza para ver los programas <span className="text-[#fe0000]">→</span>
+          </p>
+          <div className={`${swipeTrack} -mx-6 scroll-px-6 px-6 pb-2 pt-3 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:p-0`}>
             {programs.map((program) => {
               const programCoach = coaches.find((item) => item.slug === program.coach);
+              const expanded = Boolean(expandedPlans[program.slug]);
 
               return (
                 <article
                   data-gsap="program-card"
                   key={program.slug}
                   id={`plan-${program.slug}`}
-                  className="flex scroll-mt-[110px] flex-col rounded-[24px] border border-white/10 bg-[#111111] p-6"
+                  className="flex w-[86%] shrink-0 snap-center scroll-mt-[110px] flex-col rounded-[24px] border border-white/10 bg-[#111111] p-5 md:w-auto md:p-6"
                 >
-                  <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#fe0000]">{program.tier}</p>
-                  <h3 className="mt-3 font-display text-2xl uppercase italic text-white">{program.name}</h3>
-                  <p className="mt-2 text-[15px] leading-[1.5] text-[#d2c6c3]">{program.tagline}</p>
-                  <p className="mt-4 border-t border-white/10 pt-4 font-display text-3xl uppercase italic text-white">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#fe0000] max-md:leading-[1.6] md:text-[11px] md:tracking-[0.28em]">
+                    {program.tier}
+                  </p>
+                  <h3 className="mt-2 font-display text-2xl uppercase italic text-white md:mt-3">{program.name}</h3>
+                  <p className={`mt-2 text-[15px] leading-[1.5] text-[#d2c6c3] ${expanded ? "" : collapsedBelowMd}`}>
+                    {program.tagline}
+                  </p>
+                  <p className="mt-3 border-t border-white/10 pt-3 font-display text-3xl uppercase italic text-white md:mt-4 md:pt-4">
                     {programPrice(program)}
                     {program.price !== null && (
                       <span className="text-base font-medium not-italic text-[#dfd2cf]"> / mes</span>
                     )}
                   </p>
                   {program.priceNote && (
-                    <p className="mt-2 text-[13px] font-semibold uppercase tracking-[0.16em] text-[#eee2de]">
+                    <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#eee2de] max-md:leading-[1.5] md:mt-2 md:text-[13px] md:tracking-[0.16em]">
                       {program.priceNote}
                     </p>
                   )}
-                  <div className="mt-5 flex flex-1 flex-col gap-3 text-[#e5d8d5]">
-                    {program.features.map((feature) => (
-                      <SingleFeature key={feature} label={feature} />
+                  <div
+                    id={`features-${program.slug}`}
+                    className={`mt-4 flex flex-1 flex-col text-[#e5d8d5] md:mt-5 ${expanded ? "gap-3" : compactFeaturesBelowMd}`}
+                  >
+                    {program.features.map((feature, index) => (
+                      <div key={feature} className={index >= VISIBLE_FEATURES && !expanded ? collapsedBelowMd : undefined}>
+                        <SingleFeature label={feature} />
+                      </div>
                     ))}
+                    {program.note && (
+                      <p className={`mt-2 text-[13px] leading-[1.5] text-[#a89c99] ${expanded ? "" : collapsedBelowMd}`}>
+                        {program.note}
+                      </p>
+                    )}
                   </div>
-                  {program.note && <p className="mt-5 text-[13px] leading-[1.5] text-[#a89c99]">{program.note}</p>}
+                  <button
+                    type="button"
+                    aria-expanded={expanded}
+                    aria-controls={`features-${program.slug}`}
+                    onClick={() => toggleExpanded(program.slug)}
+                    className="mt-3 self-start text-[11px] font-black uppercase tracking-[0.14em] text-[#ff5c5c] underline underline-offset-4 md:hidden"
+                  >
+                    {expanded ? "Ver menos" : "Ver todo lo que incluye"}
+                  </button>
                   <a
                     href={whatsApp(programCoach?.whatsAppUrl ?? DEFAULT_WHATSAPP_URL, program.name)}
                     target="_blank"
-                    className="secondary-cta mt-6 text-center"
+                    className="secondary-cta mt-4 text-center max-md:!py-3 md:mt-6"
                   >
                     {programCoach ? `Escribir a ${programCoach.firstName}` : "Mas informacion"}
                   </a>
